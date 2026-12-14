@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" agent="Gemini">
+  <diagram id="c1-system-context" name="C1 System Context">
+    <mxGraphModel dx="1616" dy="855" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="880" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1_title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontStyle=1;fontColor=#0F172A;" value="C1: System Context Diagram — Arabic Scanned-Document &amp; Brochure Q&amp;A Platform" vertex="1">
+          <mxGeometry height="30" width="1050" x="35" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_sub" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;" value="High-Level Enterprise Context • Human Personas, External Systems &amp; In-Country PDPL Sovereignty Boundary (Matches C2 &amp; C3 Naming)" vertex="1">
+          <mxGeometry height="22" width="1050" x="35" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_vpc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;dashed=1;verticalAlign=top;align=right;spacingRight=16;spacingTop=10;fontSize=12;fontStyle=1;fontColor=#334155;" value="IN-COUNTRY PRIVATE CLOUD / SOVEREIGNTY BOUNDARY (PDPL DATA RESIDENCY ENFORCED)" vertex="1">
+          <mxGeometry height="755" width="1065" x="380" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_agents" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontSize=12;fontStyle=1;" value="Sales &amp; Support Agents&#xa;[Person]&#xa;&#xa;• Ask multi-turn Arabic Q&amp;A&#xa;• Verify doc/page citations&#xa;• Submit 👍 / 👎 quality feedback" vertex="1">
+          <mxGeometry height="135" width="275" x="40" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_admins" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontStyle=1;" value="Legal, Marketing &amp; Ops Admins&#xa;[Person]&#xa;&#xa;• Upload contracts &amp; brochures&#xa;• Review quarantined OCR (&lt; 0.65)&#xa;• Manage guardrail policies" vertex="1">
+          <mxGeometry height="135" width="275" x="40" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_sources" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontSize=12;fontStyle=1;" value="Document Sources &amp; DMS&#xa;[External System]&#xa;&#xa;• Digital Product PDFs&#xa;• Scanned Arabic Contracts&#xa;• Image-Heavy Brochures" vertex="1">
+          <mxGeometry height="135" width="275" x="40" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_system" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0284C7;strokeWidth=3;fontSize=13;fontStyle=1;fontColor=#F8FAFC;" value="Arabic Scanned-Document &amp; Brochure Q&amp;A Platform&#xa;[Software System — Core Scope]&#xa;&#xa;• Tiered Arabic OCR (tau_OCR &gt;= 0.82) &amp; VLM Ingestion&#xa;• Multi-Turn SQL Context &amp; Hybrid Dense/Sparse Retrieval&#xa;• Bidirectional PDPL &amp; Prompt-Injection Safeguards&#xa;• Resilient Sovereign LLM Gateway &amp; Outage Fallbacks&#xa;• Round-2 Agentic Tool &amp; HITL Approval Seams" vertex="1">
+          <mxGeometry height="275" width="465" x="460" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_idp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="Enterprise Identity Provider&#xa;[External System — SSO / RBAC]&#xa;&#xa;• Authenticates Agents &amp; Admins (JWT)&#xa;• Enforces Round-2 Read-Only Tool Scopes" vertex="1">
+          <mxGeometry height="115" width="325" x="1080" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_de" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEFCE8;strokeColor=#CA8A04;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="Upstream Data Engineering Pipeline&#xa;[Supporting System — PDPL Compliance]&#xa;&#xa;• Hash-on-Write PII Redaction (IDs, IBANs,&#xa;  Phones) prior to Object Storage persistence" vertex="1">
+          <mxGeometry height="115" width="325" x="1080" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_obs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.5;fontSize=11;fontStyle=1;" value="Monitoring, Canary &amp; Audit Platform&#xa;[Supporting System — Prometheus / Logs]&#xa;&#xa;• Tracks P95 latency, drift &amp; citation logs&#xa;• Triggers &lt; 30s automated canary rollbacks" vertex="1">
+          <mxGeometry height="115" width="325" x="1080" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_crm" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#2563EB;strokeWidth=1.5;dashed=1;fontSize=11;fontStyle=1;fontColor=#1E40AF;" value="Enterprise CRM / Inventory Systems&#xa;[Future Round-2 External System]&#xa;&#xa;• Read-only contract status &amp; SKU lookups&#xa;• Accessed via RBAC Tool Contracts &amp; HITL" vertex="1">
+          <mxGeometry height="115" width="325" x="1080" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_e1" edge="1" parent="1" source="c1_agents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_system" value="Multi-Turn Arabic Q&amp;A&#xa;(User Channel / Web App)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="212" />
+              <mxPoint x="350" y="345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1_e2" edge="1" parent="1" source="c1_admins" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_system" value="Policies &amp; HITL&#xa;OCR Review">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c1_e3" edge="1" parent="1" source="c1_sources" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B82F6;strokeWidth=2;fontSize=11;fontStyle=1;" target="c1_system" value="Batch / Webhook&#xa;Document Sync">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="647" />
+              <mxPoint x="350" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1_e4" edge="1" parent="1" source="c1_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#64748B;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_idp" value="JWT Auth &amp; RBAC">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="995" y="335" />
+              <mxPoint x="995" y="187" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1_e5" edge="1" parent="1" source="c1_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#CA8A04;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_de" value="PII Masking">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="395" />
+              <mxPoint x="1010" y="347" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1_e6" edge="1" parent="1" source="c1_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#DC2626;strokeWidth=1.5;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_obs" value="Metrics, Audit &amp;&#xa;Rollback Webhook">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="470" />
+              <mxPoint x="1010" y="507" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c1_e7" edge="1" parent="1" source="c1_system" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;dashed=1;startArrow=classic;endArrow=classic;fontSize=11;fontStyle=1;" target="c1_crm" value="Round-2 Read-Only&#xa;Tool Calls (Future)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="995" y="525" />
+              <mxPoint x="995" y="677" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
