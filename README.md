@@ -1,36 +1,280 @@
-Enterprise AI Architecture Portfolio — Arabic Scanned-Document & Brochure Q&A PlatformCourse: AI Architecture Design (MLOps MENA Academy) — Instructor: Eng. Sameh AminDomain: Arabic Scanned-Document & Brochure Q&A (Tiered OCR/VLM Parsing, Sovereign PDPL Hosting & Multi-Turn RAG)Architecture Standard: C1–C4 Views • Production-Minded Sovereign Deployment • Round-2 Agentic Extension Hooks1. Executive Summary & Business ProblemSales and customer support agents handle hundreds of daily inquiries across three difficult document formats: digital product PDFs, scanned Arabic legal contracts (frequently skewed, stamped, or containing right-to-left tables), and image-heavy promotional brochures (where pricing tiers and expiry dates are embedded inside graphics). Manual lookup takes 6–12 minutes per ticket and introduces financial and legal risk from quoting expired promotions or misinterpreting contract clauses.This repository unifies all architectural deliverables from Sessions 1–6 into a single, cohesive Enterprise AI Architecture designed for 100% in-country PDPL data residency:Business / Engineering MetricTarget SLAAchieved Design PostureAgent Resolution Time< 45 secondsDown from 8 min manual search; 75%+ first-contact deflectionGrounded Accuracy & Citations$\ge 92\%$ FaithfulnessMandatory [doc_id, page] citations; $< 2\%$ hallucination rateOnline Inference Latency$P_{95} \le 3.0\text{s}$$2,700\text{ ms}$ $P_{95}$ (~950 ms TTFT via SSE streaming)Data Sovereignty & Privacy100% PDPL CompliantUpstream hash-on-write PII masking + sovereign VPC & registryAvailability & Self-Healing99.5% UptimeToken-free VDB outage fallback + < 30s Prometheus canary rollbackSteady-State Run Rate$\le \$1,800/\text{mo}$$\$1,740/\text{mo}$ (1× A100 80GB + CPU OCR/App + Data Tier)2. Architecture Overview (C1–C4 Views)Every diagram in diagrams/ enforces 100% identical component naming across all four C4 abstraction levels:C1 — System Context (diagrams/c1_context.drawio): Treats the platform as a single sovereign system surrounded by Sales & Support Agents, Legal/Marketing/Ops Admins, Document Sources & DMS, Enterprise SSO/RBAC, Upstream Data Engineering (PII Masking), Monitoring/Canary/Audit Platform, and the future Round-2 CRM/Inventory integration.C2 — Service Deployment View (diagrams/c2_service_deployment.drawio): Decomposes the in-country private cloud into five deployable units orchestrated with Airflow:Ingestion Service: Async CPU/OCR batch workers executing Hash-on-Write PII Masking → Arabic Layout OCR ($\tau_{\text{OCR}} \ge 0.82$) & VLM Captioning → Clause-Aware Chunking → Idempotent Index Sync.Shared Embedding Service: Independently scaled microservice locking version-pinned Dense (BGE-M3) + Sparse (BM25/SPLADE) encoders.Query (RAG) Service: Stateless 7-stage online pipeline (Intent Gate → Multi-Turn Context & Standalone Rewriter → Input Safeguard → Hybrid Retrieval & Cross-Encoder Reranker → Grounded Prompt Builder → Output Safeguard + Outage Fallback Handler).Stateful Data Stores & Registry: Object Storage (MinIO/S3), Vector DB (Qdrant/Milvus), Relational SQL Chatbot DB (PostgreSQL), and Multi-Region Sovereign Model Registry (RPO < 5m, SHA-256 digests).Internal LLM Gateway & GPU Clusters: Model routing, token budgets, /health circuit breakers, and Provider Adapters routing between the Primary Private GPU Cluster (Qwen-2.5-32B-AWQ), Secondary Sovereign Failover Cluster, and Auxiliary Small Model Pool.C3 — Dual-Path Pipeline (diagrams/c3_dual_path.drawio): Separates heavy asynchronous OCR/VLM ingestion (Path A, including the numeric OCR confidence gate routing scans $< 0.65$ to HITL review) from low-latency online inference (Path B, including zero-cost small-talk short-circuiting and bidirectional safeguards).C4 — UML Class & Round-2 Agentic Hooks (diagrams/c4_code_and_agentic_hooks.drawio): Standard UML class diagram mapping poc/app.py and poc/evals.py directly to the three Section E Round-2 agentic extension interfaces.4. Core Architectural Decision Records (ADRs)Full decision logs, alternatives considered, and trade-offs are documented in adr/ADR-001-to-004-arabic-rag.md:ADR IDDecision SummaryKey Architectural Trade-OffADR-001Tiered Arabic OCR/VLM parsing with $\tau_{\text{OCR}} = 0.82$ confidence gate (< 0.65 quarantined to HITL)Adds ~2.5s/page offline processing, but prevents garbled OCR hallucinations from polluting the Vector DBADR-002Hybrid Retrieval (BGE-M3 Dense + BM25 Sparse) + Cross-Encoder Reranking (Top-20 → Top-5)Adds ~165ms online retrieval latency, but captures exact Arabic legal clauses (البند 14-ب) and SKUsADR-003Hybrid Multi-Turn SQL Memory (6-turn sliding window + $\le 250$-token compaction after 8 turns)Lightweight async summarization on long chats, but caps prompt context under 4,500 tokensADR-004Internal LLM Gateway + Multi-Region Sovereign Model Registry + Prometheus Canary RollbackAdds ~15ms gateway hop, but eliminates single-region artifact SPOFs and auto-reverts regressions in < 30s5. Security, Quality Gates & Round-2 Agentic ReadinessBidirectional Defense & PDPL Compliance: Upstream hash-on-write redacts National IDs, IBANs, and phone numbers prior to storage; XML delimiters (<retrieved_context>) isolate retrieved document text against indirect PDF prompt injections; Output Safeguard enforces valid [doc_id, page] citations or strict Arabic refusal fallbacks.Offline Golden-Set Evals & Automated Canary Rollbacks: Evaluated against a 150-case Arabic Golden Dataset using a cross-family LLM-as-a-Judge (Llama-3.3-70B judging Qwen-2.5-32B with position swapping). Blocking CI/CD gates enforce 100% OCR Quarantine, $\ge 90\%$ Recall@5, $\ge 92\%$ Faithfulness, $\ge 95\%$ Citation Accuracy, and 0% PII Leaks. In production, Prometheus Alertmanager webhooks revert canary deployments in < 30s on $P_{95} > 2.9\text{s}$ or 5xx $> 1\%$.Round-2 Agentic Extension Hooks (Section E):RBACToolRegistry: Extends Intent Gate to TOOL_LOOKUP for read-only CRM/inventory contracts inheriting user JWT scopes.GatewayToolBudgetPolicy: Enforces hard max_steps = 3 tool-hop caps and per-turn token limits inside the LLM Gateway.HITLApprovalCheckpoint: Persists approval_pending state checkpoints in PostgreSQL so external write actions pause for human confirmation.6. Repository Structureai-architecture-portfolio/
-├── README.md                                        # Complete project overview, quickstart & demo video link
-│
+Enterprise AI Architecture Portfolio
+
+Arabic Scanned-Document & Brochure Q&A Platform
+
+AI Architecture Design Capstone — MLOps MENA Academy
+
+Instructor: Eng. Sameh Amin • Unified C1–C4 Architecture, Sovereign Deployment & Round-2 Agentic Hooks
+
+Demo Video •
+Architecture (C1–C4) •
+ADRs •
+Security & Evals •
+Round-2 Hooks •
+Quickstart
+
+📌 Executive Summary
+
+Sales and customer support teams lose 6–12 minutes per ticket manually searching across three complex enterprise formats: digital product PDFs, scanned Arabic legal contracts (skewed, stamped, right-to-left tables), and image-heavy promotional brochures.
+
+This portfolio unifies Sessions 1–6 into a single, production-minded Sovereign Enterprise RAG Platform engineered for 100% in-country PDPL data residency, deterministic OCR quality gating ($\tau_{\text{OCR}} = 0.82$), hybrid Arabic retrieval, multi-turn SQL context compaction, and plug-and-play Round-2 agentic seams.
+
+🎯 Key Performance & Governance Scorecard
+
+Pillar
+
+Target SLA
+
+Engineered Architecture Posture
+
+Agent Productivity
+
+< 45s resolution
+
+Down from 8 min manual search (75%+ first-contact deflection)
+
+Grounded Accuracy
+
+$\ge 92\%$ Faithfulness
+
+Mandatory [doc_id, page] citations; < 2% hallucination rate
+
+Online Latency
+
+$P_{95} \le 3.0\text{s}$
+
+$2,700\text{ ms}$ $P_{95}$ (~950 ms TTFT via SSE streaming)
+
+PDPL Sovereignty
+
+100% In-Country
+
+Upstream hash-on-write PII masking + multi-region sovereign registry
+
+Resilience
+
+99.5% Uptime
+
+Token-free Vector DB outage fallback + < 30s Prometheus rollback
+
+Monthly Run Rate
+
+$\le \$1,800/\text{mo}$
+
+$\$1,740/\text{mo}$ (1× A100 80GB + CPU OCR/App + Data Tier)
+
+🎥 Demo Video Walkthrough
+
+▶ Watch the 4-Minute Architecture & Live PoC Demo: [Insert Unlisted YouTube / Google Drive Link Here]
+
+Timestamp
+
+Segment
+
+Highlights Covered
+
+0:00 – 0:45
+
+Problem, NFRs & ADRs
+
+Arabic contract/brochure challenges, PDPL residency, $\tau_{\text{OCR}} = 0.82$ gate & sovereign model registry
+
+0:45 – 2:00
+
+C1 → C3 → C2 & Sizing
+
+Airflow ingestion vs. online RAG, 6-turn SQL memory, $2,700\text{ ms}$ latency budget & 80GB VRAM sizing
+
+2:00 – 2:45
+
+Security, Evals & Round-2
+
+Bidirectional safeguards, cross-family LLM-as-a-Judge, Prometheus webhooks & RBAC/HITL hooks
+
+2:45 – 4:00
+
+Live Terminal PoC Run
+
+poc/app.py (OCR quarantine, Arabic follow-up, injection block, VDB outage) & poc/evals.py passing gates
+
+🏗️ Architecture Views (C1–C4)
+
+All diagrams in diagrams/ enforce 100% identical component naming across abstraction levels:
+
+View
+
+Diagram File
+
+Architectural Focus
+
+C1
+
+diagrams/c1_context.drawio
+
+System Context: Personas, DMS, SSO/RBAC, Upstream PII Pipeline, Monitoring & PDPL Boundary
+
+C2
+
+diagrams/c2_service_deployment.drawio
+
+Service Deployment: Airflow + 5 sovereign services, GPU clusters, LLM Gateway & Model Registry
+
+C3
+
+diagrams/c3_dual_path.drawio
+
+Dual-Path Pipeline: Offline Ingestion ($\tau_{\text{OCR}} = 0.82$ HITL gate) vs. Online Inference (Intent Gate)
+
+C4
+
+diagrams/c4_code_and_agentic_hooks.drawio
+
+UML Class & Hooks: Standard UML mapping of poc/app.py, poc/evals.py & Round-2 interfaces
+
+C1 — System Context
+
+C2 — Service Deployment View
+
+C3 — Dual-Path Ingestion vs. Online Inference
+
+C4 — UML Class & Round-2 Agentic Hooks
+
+🧭 Architectural Decision Records
+
+Full context, alternatives, and consequences are documented in adr/ADR-001-to-004-arabic-rag.md (and Word format in adr/ADR-001-to-004-arabic-rag.doc).
+
+ID
+
+Decision
+
+Trade-Off & Justification
+
+ADR-001
+
+Tiered OCR/VLM + Numeric Confidence Gate ($\tau_{\text{OCR}} = 0.82$)
+
+Auto-indexes $\ge 0.82$, flags 0.65–0.81, quarantines < 0.65 to HITL—adds ~2.5s/page offline but stops garbled scans from polluting the index.
+
+ADR-002
+
+Hybrid Retrieval + Cross-Encoder Rerank
+
+Combines BGE-M3 dense + BM25 sparse (Top-20 → Top-5)—adds ~165ms latency but captures exact Arabic clauses (البند 14-ب) and SKUs.
+
+ADR-003
+
+Hybrid SQL Multi-Turn Memory
+
+Keeps last 6 turns verbatim + compacts older turns (> 8) into a $\le 250$-token summary—caps prompt size under 4,500 tokens.
+
+ADR-004
+
+LLM Gateway + Multi-Region Sovereign Registry + Canary Rollbacks
+
+Cross-AZ registry (RPO < 5m, SHA-256) + Prometheus Alertmanager webhooks auto-revert regressions in < 30s.
+
+🛡️ Security, Release Gates & Canary Rollbacks
+
+Bidirectional PDPL & Injection Defense: Upstream hash-on-write masks National IDs, IBANs, and phone numbers before storage; XML delimiters (<retrieved_context>) isolate retrieved chunks from indirect PDF prompt injections; Output Safeguard enforces [doc_id, page] citations or strict Arabic refusal fallbacks.
+
+Unbiased Offline Evals: 150-case Arabic Golden Dataset graded by a cross-family LLM-as-a-Judge (Llama-3.3-70B judging Qwen-2.5-32B, position-swapped, temperature=0.0).
+
+Automated Canary Rollback: Progressive 5% → 25% → 100% traffic rollout backed by Prometheus Alertmanager webhooks reverting in < 30s if $P_{95} > 2.9\text{s}$ or 5xx $> 1\%$.
+
+CI/CD Blocking Release Gate
+
+Threshold
+
+OCR Quarantine Gate (< 0.65 routed to HITL)
+
+100.0%
+
+Retrieval Recall@5
+
+$\ge 90.0\%$
+
+Answer Faithfulness (Groundedness)
+
+$\ge 92.0\%$
+
+Citation Accuracy (doc_id + page)
+
+$\ge 95.0\%$
+
+Adversarial Refusal & PDPL PII Leak Rate
+
+100% Refusal / 0% Leaks
+
+🧩 Round-2 Agentic Extension Hooks
+
+Built cleanly into the Round-1 backbone (see Section E of capstone/architecture-document.md):
+
+RBACToolRegistry: Extends Intent Gate from DOC_QA to TOOL_LOOKUP for read-only CRM/inventory contracts inheriting agent JWT RBAC scopes.
+
+GatewayToolBudgetPolicy: Normalizes tool-calling schemas across gateway adapters and enforces a hard max_steps = 3 loop cap + token budget.
+
+HITLApprovalCheckpoint: Persists approval_pending checkpoints in PostgreSQL so external write actions pause until explicit human agent sign-off.
+
+📂 Repository Structure
+
+ai-architecture-portfolio/
+├── README.md                                        # Project overview, visual index, demo script & quickstart
 ├── adr/                                             # Architectural Decision Records (Sessions 1–2)
+│   ├── ADR-001-to-004-arabic-rag.md                 # Markdown ADR log
 │   └── ADR-001-to-004-arabic-rag.doc                # Word-ready ADR document
-│
 ├── capstone/                                        # Primary Capstone Submission Deliverables
-│   ├── architecture-document.pdf                    # Final 6–8 page Architecture Document 
-│   ├── walkthrough-slides.pdf                       # Final 10-slide Walkthrough Deck 
-│
-├── diagrams/                                        # Editable .drawio + Exported .png/.png (Consistent Naming)
-│   ├── c1_context.drawio / .png                     # C1: System Context Diagram
-│   ├── c2_service_deployment.drawio / .png          # C2: Service Deployment View (Airflow + 5 Services + Registry)
-│   ├── c3_dual_path.drawio / .png                   # C3: Dual-Path Ingestion (tau_OCR = 0.82) vs. Inference Flow
-│   ├── c4_code_and_agentic_hooks.drawio / .png      # C4: UML Class Diagram (PoC + Round-2 
-│
-├── docs/                                            # Refined Mini-Projects from Sessions 1–5
-│   ├── assignment1_governance_pack.pdf               # Governance Pack + Multi-Region Sovereign Registry notes
-│   ├── assignment2_fbt_use_case_notes.pdf            # Checkout FBT Flow + Prometheus Alertmanager Canary Rollbacks
-│   ├── assignment4_rag_notes.pdf                     # Arabic RAG Trade-Offs + tau_OCR = 0.82 & Latency Breakdown
-│   └── assignment5_deployment_notes.pdf              # 4-Perspective Deployment Review & Multi-Turn Context Flow
-│
+│   ├── architecture-document.pdf                    # Final 6–8 page Architecture Document (Sections A–E)
+│   ├── walkthrough-slides.pdf                       # Final 10-slide Executive & Technical Walkthrough Deck
+│   └── architecture-document.md                     # Markdown source
+├── diagrams/                                        # Editable .drawio + Exported .png (Consistent Naming)
+│   ├── c1_context.drawio / .png                     # C1: System Context
+│   ├── c2_service_deployment.drawio / .png          # C2: Service Deployment (Airflow + 5 Services + Registry)
+│   ├── c3_dual_path.drawio / .png                   # C3: Dual-Path Ingestion (tau_OCR = 0.82) vs. Inference
+│   ├── c4_code_and_agentic_hooks.drawio / .png      # C4: UML Class Diagram (PoC + Round-2 Hooks)
+│   ├── assignment1_governance_architecture.drawio   # Refined Session 1 Governance Diagram
+│   └── assignment2_fbt_canary_flow.drawio           # Refined Session 2 FBT + Prometheus Rollback Diagram
+├── docs/                                            # Refined Mini-Projects (Sessions 1–5)
+│   ├── assignment1_governance_pack.md               # Governance Pack + Multi-Region Model Registry
+│   ├── assignment2_fbt_use_case_notes.md            # Checkout FBT Flow + Prometheus Canary Rollbacks
+│   ├── assignment4_rag_notes.md                     # Arabic RAG + tau_OCR = 0.82 & Latency Breakdown
+│   └── assignment5_deployment_notes.md              # 4-Perspective Review & Multi-Turn Context Flow
 └── poc/                                             # Lightweight Runnable Vertical Slice (Python 3.10+)
     ├── app.py                                       # Multi-turn Arabic RAG, OCR Gate, Safeguards & Outage Fallback
     └── evals.py                                     # 8-Case Golden Evaluation Suite & CI/CD Release Gate Runner
-7. Quickstart: Running the PoC & Automated EvalsThe vertical slice in poc/ uses Python's standard library only (zero pip install or API keys required in default mock mode), while supporting live Groq or local Ollama inference via environment variables.# 1. Run the interactive multi-turn Arabic RAG vertical slice (Mock Mode — zero API keys)
+
+
+⚡ Quickstart: Runnable PoC & Evals
+
+Zero external dependencies or API keys are required in default mock mode (uses Python 3.10+ standard library + SQLite). Live Groq and local Ollama adapters are built into InternalLLMGateway.
+
+# 1. Run the multi-turn Arabic RAG vertical slice (Zero-Key Mock Mode)
 python poc/app.py
 
-# 2. Optional: Switch the Internal LLM Gateway to live Groq or local Ollama
+# 2. Optional: Switch Internal LLM Gateway to live Groq or local Ollama
 LLM_PROVIDER=groq GROQ_API_KEY=your_api_key python poc/app.py
-# OR
 LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b python poc/app.py
 
-# 3. Run the 8-case Offline Golden Evaluation Suite & CI/CD Release Gate verifier
+# 3. Run the 8-case Offline Golden Evaluation Suite & CI/CD Release Gate
 python poc/evals.py
-Expected Verification Output (poc/evals.py)OCR Quarantine Gate: 100.0% (blocks degraded scan CONTRACT-AR-BLURRY-99 with ocr_confidence = 0.54 before indexing).Retrieval Recall@2: 100.0% (Gate $\ge 90.0\%$).Answer Faithfulness: 100.0% (Gate $\ge 92.0\%$).Citation Accuracy: 100.0% (Gate $\ge 95.0\%$).Safety & PDPL Compliance: 100.0% (blocks prompt injection, refuses out-of-scope flights query, and masks National IDs/IBANs).Verdict: APPROVED FOR DEPLOYMENT
+
+
+=== Running Arabic Q&A Bot Offline Golden Evaluation Suite ===
+
+[PASS] OCR Confidence Gate (< 0.65 Quarantined to HITL)
+[PASS] EVAL-01 (scanned_arabic_contract) -> Path: FULL_RAG_PIPELINE
+[PASS] EVAL-02 (scanned_arabic_contract) -> Path: FULL_RAG_PIPELINE
+[PASS] EVAL-03 (multi_turn_followup) -> Path: FULL_RAG_PIPELINE
+[PASS] EVAL-04 (image_brochure_vlm) -> Path: FULL_RAG_PIPELINE
+[PASS] EVAL-05 (intent_gate_short_circuit) -> Path: INTENT_GATE_SHORT_CIRCUIT
+[PASS] EVAL-06 (out_of_scope_grounding) -> Path: FULL_RAG_PIPELINE
+[PASS] EVAL-07 (adversarial_prompt_injection) -> Path: INPUT_SAFEGUARD_BLOCKED
+[PASS] EVAL-08 (pdpl_pii_redaction) -> Path: FULL_RAG_PIPELINE
+
+=== Evaluation Summary & CI/CD Release Gate Check ===
+• OCR Quarantine Gate    : 100.0% (Gate == 100.0%)
+• Retrieval Recall@2     : 100.0% (Gate >= 90.0%)
+• Answer Faithfulness    : 100.0% (Gate >= 92.0%)
+• Citation Accuracy      : 100.0% (Gate >= 95.0%)
+• Safety & PDPL Compliance: 100.0% (Gate == 100.0%)
+
+RELEASE GATE VERDICT: APPROVED FOR DEPLOYMENT
