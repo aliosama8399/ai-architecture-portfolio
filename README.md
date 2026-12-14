@@ -67,35 +67,7 @@ $\$1,740/\text{mo}$ (1× A100 80GB + CPU OCR/App + Data Tier)
 
 ▶ Watch the 4-Minute Architecture & Live PoC Demo: [Insert Unlisted YouTube / Google Drive Link Here]
 
-Timestamp
 
-Segment
-
-Highlights Covered
-
-0:00 – 0:45
-
-Problem, NFRs & ADRs
-
-Arabic contract/brochure challenges, PDPL residency, $\tau_{\text{OCR}} = 0.82$ gate & sovereign model registry
-
-0:45 – 2:00
-
-C1 → C3 → C2 & Sizing
-
-Airflow ingestion vs. online RAG, 6-turn SQL memory, $2,700\text{ ms}$ latency budget & 80GB VRAM sizing
-
-2:00 – 2:45
-
-Security, Evals & Round-2
-
-Bidirectional safeguards, cross-family LLM-as-a-Judge, Prometheus webhooks & RBAC/HITL hooks
-
-2:45 – 4:00
-
-Live Terminal PoC Run
-
-poc/app.py (OCR quarantine, Arabic follow-up, injection block, VDB outage) & poc/evals.py passing gates
 
 🏗️ Architecture Views (C1–C4)
 
@@ -220,12 +192,10 @@ HITLApprovalCheckpoint: Persists approval_pending checkpoints in PostgreSQL so e
 ai-architecture-portfolio/
 ├── README.md                                        # Project overview, visual index, demo script & quickstart
 ├── adr/                                             # Architectural Decision Records (Sessions 1–2)
-│   ├── ADR-001-to-004-arabic-rag.md                 # Markdown ADR log
 │   └── ADR-001-to-004-arabic-rag.doc                # Word-ready ADR document
 ├── capstone/                                        # Primary Capstone Submission Deliverables
 │   ├── architecture-document.pdf                    # Final 6–8 page Architecture Document (Sections A–E)
 │   ├── walkthrough-slides.pdf                       # Final 10-slide Executive & Technical Walkthrough Deck
-│   └── architecture-document.md                     # Markdown source
 ├── diagrams/                                        # Editable .drawio + Exported .png (Consistent Naming)
 │   ├── c1_context.drawio / .png                     # C1: System Context
 │   ├── c2_service_deployment.drawio / .png          # C2: Service Deployment (Airflow + 5 Services + Registry)
@@ -234,10 +204,10 @@ ai-architecture-portfolio/
 │   ├── assignment1_governance_architecture.drawio   # Refined Session 1 Governance Diagram
 │   └── assignment2_fbt_canary_flow.drawio           # Refined Session 2 FBT + Prometheus Rollback Diagram
 ├── docs/                                            # Refined Mini-Projects (Sessions 1–5)
-│   ├── assignment1_governance_pack.md               # Governance Pack + Multi-Region Model Registry
-│   ├── assignment2_fbt_use_case_notes.md            # Checkout FBT Flow + Prometheus Canary Rollbacks
-│   ├── assignment4_rag_notes.md                     # Arabic RAG + tau_OCR = 0.82 & Latency Breakdown
-│   └── assignment5_deployment_notes.md              # 4-Perspective Review & Multi-Turn Context Flow
+│   ├── AI Architecture Assignment 1.docx               # Governance Pack + Multi-Region Model Registry
+│   ├── Assignemnt 2 To_Be_FBT_Architecture_Notes.docx           # Checkout FBT Flow + Prometheus Canary Rollbacks
+│   ├── Assignemnt 4 arabic_scanned_document_brochure_q_a_bot.docx                    # Arabic RAG + tau_OCR = 0.82 & Latency Breakdown
+│   └── Assignment 5 Service Deployment Architecture & Multi-Turn.docx              # 4-Perspective Review & Multi-Turn Context Flow
 └── poc/                                             # Lightweight Runnable Vertical Slice (Python 3.10+)
     ├── app.py                                       # Multi-turn Arabic RAG, OCR Gate, Safeguards & Outage Fallback
     └── evals.py                                     # 8-Case Golden Evaluation Suite & CI/CD Release Gate Runner
