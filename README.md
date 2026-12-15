@@ -14,6 +14,7 @@ An AI architecture capstone for the **MLOps MENA Academy** by **Eng. Sameh Amin*
 - [Security and release gates](#security-and-release-gates)
 - [Round-2 agentic extension points](#round-2-agentic-extension-points)
 - [Run the proof of concept](#run-the-proof-of-concept)
+- [Demo video: what to show](#demo-video-what-to-show)
 - [Repository map](#repository-map)
 
 ## Overview
@@ -82,11 +83,6 @@ These are architecture extension points, not currently implemented tool integrat
 
 The default mock mode uses only the Python standard library and SQLite; no API key or third-party package is required. Use Python 3.10 or newer.
 
-From the repository root:
-
-```bash
-python poc/app.py
-```
 
 Run the offline evaluation suite and release-gate check:
 
@@ -96,14 +92,36 @@ python poc/evals.py
 
 ### Optional live LLM providers
 
-The PoC also supports Groq and a local Ollama endpoint through its OpenAI-compatible gateway. Set the environment variables before launching the app.
+Gemini is the recommended hosted option for this demo. The default model is `gemini-3.5-flash-lite`, a low-cost Flash-Lite model listed in Google's Gemini model documentation. Pricing and model availability can change; see [Gemini models and pricing](https://ai.google.dev/gemini-api/docs/models) before using the API. The PoC also supports a local Ollama endpoint. Mock mode remains the zero-key default.
+
+Install the optional Google Gen AI SDK only if you want to use Gemini:
+
+```bash
+python -m pip install google-genai
+```
 
 **PowerShell**
 
 ```powershell
-$env:LLM_PROVIDER = "groq"
-$env:GROQ_API_KEY = "your_api_key"
+$env:LLM_PROVIDER = "gemini"
+$env:GEMINI_API_KEY = "your_api_key"
 python poc/app.py
+```
+
+The UTF-8 settings above help if Arabic appears as boxes or question marks. PowerShell may still display Arabic in the wrong order because the terminal does not provide reliable RTL layout. The app now writes a browser-formatted RTL transcript to `poc/demo_output.html` when it finishes. Open it after running the PoC:
+
+```powershell
+Start-Process .\poc\demo_output.html
+```
+
+Use the HTML page for the screen recording; it sets Arabic language and RTL direction and separates Latin citations from Arabic text.
+
+To select another available Gemini model, set `GEMINI_MODEL` as well. The default is `gemini-3.5-flash-lite`.
+
+Pull the Ollama model once before starting the PoC:
+
+```powershell
+ollama pull qwen2.5:7b
 ```
 
 ```powershell
@@ -115,11 +133,15 @@ python poc/app.py
 **Bash**
 
 ```bash
-LLM_PROVIDER=groq GROQ_API_KEY=your_api_key python poc/app.py
+LLM_PROVIDER=gemini GEMINI_API_KEY=your_api_key python poc/app.py
 LLM_PROVIDER=ollama OLLAMA_MODEL=qwen2.5:7b python poc/app.py
 ```
 
 The sample knowledge base and OCR scores are defined in code. The OCR/VLM pipeline, vector database, production data residency controls, and monitoring/rollback infrastructure are represented by simulations or architecture artifacts rather than deployed services.
+
+## Demo video: 
+
+**Demo video:** Add the shareable video URL here after recording: `https://drive.google.com/file/d/1_XPX_3JEUbp73ozHjgiFUu6ObrvNhyyR/view?usp=sharing`
 
 ## Repository map
 
